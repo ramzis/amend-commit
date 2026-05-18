@@ -1,0 +1,26 @@
+version: '3'
+
+vars:
+  # Install as `amend-commit` rather than `ac` to avoid shadowing the
+  # system `/usr/sbin/ac` accounting tool.
+  BINARY: amend-commit
+  # Honour GOBIN if set, otherwise fall back to $(go env GOPATH)/bin.
+  BIN_DIR:
+    sh: 'b="$(go env GOBIN)"; [ -n "$b" ] || b="$(go env GOPATH)/bin"; echo "$b"'
+
+tasks:
+  build:
+    desc: Build the binary into ./bin
+    cmds:
+      - go build -o "bin/{{.BINARY}}" .
+
+  install:
+    desc: Build and install as `amend-commit` into the Go bin directory
+    cmds:
+      - go build -o "{{.BIN_DIR}}/{{.BINARY}}" .
+      - 'echo "installed {{.BINARY}} -> {{.BIN_DIR}}/{{.BINARY}}"'
+
+  test:
+    desc: Run the test suite
+    cmds:
+      - go test ./...
